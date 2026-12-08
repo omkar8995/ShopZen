@@ -1,0 +1,10 @@
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\Amz437Application.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\controller\AMZController.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\controller\CustomerController.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\controller\ProductController.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\model\Customer.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\model\Product.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\repo\CustomerRepo.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\repo\ProductRepo.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\service\CustomerService.java
+E:\Practice\SpringBoot\AMZ_437\src\main\java\com\tka\service\ProductService.java

@@ -1,0 +1,635 @@
+
+<!-- ================= SHOPZEN CHATBOT ================= -->
+
+<style>
+    .sz-chat-button {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+        width: 62px;
+        height: 62px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff8c42, #ffc857);
+        color: #171717;
+        cursor: pointer;
+        z-index: 9999;
+        box-shadow: 0 8px 25px rgba(255, 140, 66, 0.4);
+        transition: 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sz-chat-button:hover {
+        transform: translateY(-5px) scale(1.06);
+    }
+
+    /* CSS chat icon */
+    .sz-chat-icon {
+        width: 25px;
+        height: 19px;
+        border: 2px solid #171717;
+        border-radius: 7px;
+        position: relative;
+        display: block;
+    }
+
+    .sz-chat-icon:after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 4px;
+        width: 7px;
+        height: 7px;
+        border-left: 2px solid #171717;
+        transform: skew(-25deg);
+        background: #ffad50;
+    }
+
+    .sz-chat-window {
+        position: fixed;
+        right: 25px;
+        bottom: 100px;
+        width: 380px;
+        max-width: calc(100vw - 30px);
+        height: 520px;
+        max-height: calc(100vh - 130px);
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 12px 45px rgba(0, 0, 0, 0.2);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 9999;
+        font-family: Arial, sans-serif;
+    }
+
+    /* FIXED CSS SELECTOR */
+    .sz-chat-window.sz-open {
+        display: flex;
+        animation: szChatOpen 0.25s ease;
+    }
+
+    @keyframes szChatOpen {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* HEADER */
+    .sz-chat-header {
+        background: linear-gradient(120deg, #171717, #292929);
+        color: white;
+        padding: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sz-chat-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .sz-chat-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ff8c42, #ffc857);
+        color: #171717;
+        font-size: 17px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .sz-chat-title {
+        font-size: 17px;
+        font-weight: bold;
+        margin: 0 0 5px;
+    }
+
+    .sz-chat-status {
+        font-size: 11px;
+        color: #ffc857;
+        margin: 0;
+    }
+
+    .sz-online-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #35c879;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    .sz-chat-close {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: white;
+        font-size: 26px;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    /* MESSAGES */
+    .sz-chat-messages {
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+        background: #f5f6f8;
+    }
+
+    .sz-message {
+        max-width: 85%;
+        padding: 11px 13px;
+        border-radius: 13px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .sz-bot-message {
+        background: white;
+        color: #252525;
+        border: 1px solid #eeeeee;
+        border-bottom-left-radius: 3px;
+    }
+
+    .sz-user-message {
+        background: #ff8c42;
+        color: #171717;
+        margin-left: auto;
+        border-bottom-right-radius: 3px;
+    }
+
+    /* QUICK ACTIONS */
+    .sz-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .sz-quick-actions button {
+        border: 1px solid #ff8c42;
+        color: #292929;
+        background: white;
+        border-radius: 20px;
+        padding: 9px 13px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .sz-quick-actions button:hover {
+        background: #ff8c42;
+        color: #171717;
+        transform: translateY(-2px);
+    }
+
+    /* PRODUCT CARDS */
+    .sz-product-result {
+        background: white;
+        border: 1px solid #eeeeee;
+        border-radius: 10px;
+        padding: 10px;
+        margin: 9px 0;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .sz-product-result img {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        border-radius: 7px;
+        background: #f5f6f8;
+        flex-shrink: 0;
+    }
+
+    .sz-product-info {
+        min-width: 0;
+    }
+
+    .sz-product-info strong {
+        display: block;
+        color: #252525;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .sz-product-info span {
+        display: block;
+        color: #ed7025;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .sz-product-info a {
+        display: inline-block;
+        color: #292929;
+        font-size: 11px;
+        margin-top: 6px;
+        text-decoration: underline;
+    }
+
+    /* INPUT AREA */
+    .sz-chat-input-area {
+        display: flex;
+        gap: 9px;
+        padding: 13px;
+        border-top: 1px solid #eeeeee;
+        background: white;
+        align-items: center;
+    }
+
+    .sz-chat-input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #dddddd;
+        border-radius: 25px;
+        padding: 13px 16px;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .sz-chat-input:focus {
+        border-color: #ff8c42;
+    }
+
+    .sz-chat-send {
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: #ff8c42;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: 0.2s;
+    }
+
+    .sz-chat-send:hover {
+        background: #ffc857;
+    }
+
+    /* CSS SEND ARROW */
+    .sz-send-icon {
+        width: 15px;
+        height: 15px;
+        border-top: 2px solid #171717;
+        border-right: 2px solid #171717;
+        transform: rotate(45deg);
+        position: relative;
+        margin-left: -5px;
+    }
+
+    .sz-send-icon:after {
+        content: "";
+        position: absolute;
+        width: 17px;
+        height: 2px;
+        background: #171717;
+        transform: rotate(-45deg);
+        top: 6px;
+        left: -5px;
+    }
+
+    .sz-chat-typing {
+        color: #777777;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 480px) {
+        .sz-chat-window {
+            right: 10px;
+            bottom: 85px;
+            width: calc(100vw - 20px);
+            height: min(520px, calc(100vh - 110px));
+        }
+
+        .sz-chat-button {
+            right: 15px;
+            bottom: 15px;
+        }
+    }
+</style>
+
+
+<!-- CHAT WINDOW -->
+<div class="sz-chat-window" id="szChatWindow">
+
+    <!-- HEADER -->
+    <div class="sz-chat-header">
+
+        <div class="sz-chat-heading">
+
+            <div class="sz-chat-avatar">SZ</div>
+
+            <div>
+                <p class="sz-chat-title">ShopZen Assistant</p>
+
+                <p class="sz-chat-status">
+                    <span class="sz-online-dot"></span>
+                    Online | Here to help
+                </p>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="sz-chat-close"
+                onclick="szToggleChat()"
+                aria-label="Close chatbot">
+            &times;
+        </button>
+
+    </div>
+
+
+    <!-- CHAT MESSAGES -->
+    <div class="sz-chat-messages" id="szChatMessages">
+
+        <div class="sz-message sz-bot-message">
+            Hello! Welcome to ShopZen.<br>
+            I'm your shopping assistant. How can I help you today?
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="sz-quick-actions">
+
+            <button type="button"
+                    onclick="szQuickMessage('Show me products')">
+                Products
+            </button>
+
+            <button type="button"
+                    onclick="szQuickMessage('Show Electronics')">
+                Electronics
+            </button>
+
+            <button type="button"
+                    onclick="szQuickMessage('How can I track my order?')">
+                My Orders
+            </button>
+
+            <button type="button"
+                    onclick="szQuickMessage('Tell me about delivery')">
+                Delivery
+            </button>
+
+            <button type="button"
+                    onclick="szQuickMessage('Tell me about returns')">
+                Returns
+            </button>
+
+            <button type="button"
+                    onclick="szQuickMessage('Contact support')">
+                Support
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- INPUT AREA -->
+    <div class="sz-chat-input-area">
+
+        <input type="text"
+               id="szChatInput"
+               class="sz-chat-input"
+               placeholder="Type your message..."
+               autocomplete="off">
+
+        <button type="button"
+                class="sz-chat-send"
+                onclick="szSendMessage()"
+                aria-label="Send message">
+
+            <span class="sz-send-icon"></span>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- FLOATING CHAT BUTTON -->
+<button type="button"
+        class="sz-chat-button"
+        onclick="szToggleChat()"
+        aria-label="Open ShopZen chatbot">
+
+    <span class="sz-chat-icon"></span>
+
+</button>
+
+
+<script>
+
+    const szContextPath = "${pageContext.request.contextPath}";
+
+
+    // OPEN AND CLOSE CHATBOT
+    function szToggleChat() {
+
+        const chatWindow = document.getElementById("szChatWindow");
+
+        chatWindow.classList.toggle("sz-open");
+
+        if (chatWindow.classList.contains("sz-open")) {
+            document.getElementById("szChatInput").focus();
+        }
+    }
+
+
+    // ADD CHAT MESSAGE
+    function szAddMessage(message, type) {
+
+        const messages = document.getElementById("szChatMessages");
+
+        const messageElement = document.createElement("div");
+
+        messageElement.className = "sz-message " +
+            (type === "user" ? "sz-user-message" : "sz-bot-message");
+
+        messageElement.textContent = message;
+
+        messages.appendChild(messageElement);
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+
+    // DISPLAY PRODUCTS
+    function szShowProducts(products) {
+
+        const messages = document.getElementById("szChatMessages");
+
+        products.forEach(function(product) {
+
+            const card = document.createElement("div");
+
+            card.className = "sz-product-result";
+
+            const image = document.createElement("img");
+
+            image.src = product.imageUrl
+                ? product.imageUrl
+                : szContextPath + "/product-image/" + product.id;
+
+            image.alt = product.name || "ShopZen product";
+
+            image.onerror = function() {
+                this.style.display = "none";
+            };
+
+            const info = document.createElement("div");
+
+            info.className = "sz-product-info";
+
+            const name = document.createElement("strong");
+
+            name.textContent = product.name;
+
+            const price = document.createElement("span");
+
+            price.textContent = "Rs. " + product.price;
+
+            const link = document.createElement("a");
+
+            link.href = szContextPath + "/products?keyword=" +
+                encodeURIComponent(product.name);
+
+            link.textContent = "View product";
+
+            info.appendChild(name);
+            info.appendChild(price);
+            info.appendChild(link);
+
+            card.appendChild(image);
+            card.appendChild(info);
+
+            messages.appendChild(card);
+
+        });
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+
+    // SEND MESSAGE TO JAVA BACKEND
+    async function szSendMessage() {
+
+        const input = document.getElementById("szChatInput");
+
+        const message = input.value.trim();
+
+        if (message === "") {
+            return;
+        }
+
+        szAddMessage(message, "user");
+
+        input.value = "";
+
+        const messages = document.getElementById("szChatMessages");
+
+        const typing = document.createElement("div");
+
+        typing.className = "sz-chat-typing";
+
+        typing.textContent = "ShopZen Assistant is typing...";
+
+        messages.appendChild(typing);
+
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+
+            const response = await fetch(szContextPath + "/api/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    message: message
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error("Chat request failed");
+            }
+
+            const data = await response.json();
+
+            typing.remove();
+
+            szAddMessage(data.answer || "Sorry, no response received.", "bot");
+
+            if (data.products && data.products.length > 0) {
+                szShowProducts(data.products);
+            }
+
+        } catch (error) {
+
+            typing.remove();
+
+            szAddMessage(
+                "Sorry, I could not connect right now. Please try again.",
+                "bot"
+            );
+
+            console.error("ShopZen chatbot error:", error);
+        }
+    }
+
+
+    // QUICK ACTION BUTTONS
+    function szQuickMessage(message) {
+
+        document.getElementById("szChatInput").value = message;
+
+        szSendMessage();
+    }
+
+
+    // ENTER KEY TO SEND
+    document.getElementById("szChatInput").addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                szSendMessage();
+            }
+
+        }
+    );
+
+</script>
+
+<!-- ================= END SHOPZEN CHATBOT ================= -->
